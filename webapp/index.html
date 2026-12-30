@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Barbershop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+.ic{width:1.3em;height:1.3em;vertical-align:-.28em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--gold:#f4c66a;--mute:#9fb0c8;--line:rgba(255,255,255,.13)}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:#0a0f1c;min-height:100vh}
+/* fon alohida qatlam: aylantirganda qayta chizilmaydi */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(circle at 10% 8%,rgba(92,90,255,.38),transparent 45%),
+ radial-gradient(circle at 95% 35%,rgba(244,160,80,.24),transparent 42%),
+ radial-gradient(circle at 20% 92%,rgba(30,190,160,.26),transparent 45%),#0a0f1c}
+.bar{position:fixed;left:10px;right:10px;z-index:5;background:rgba(30,40,70,.42);border:1px solid rgba(150,140,255,.38);
+ -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+ box-shadow:0 0 22px rgba(123,108,255,.45),0 12px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18);border-radius:22px}
+header{top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:10px}
+header h1{font-size:18px;flex:1;min-width:0;text-align:center;margin-right:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 14px rgba(244,198,106,.6)}
+header h1 .ic{color:var(--gold);margin-right:8px}
+#back{width:40px;height:40px;border-radius:13px;padding:0;font-size:18px;flex:none}
+#back.off{visibility:hidden}
+footer{bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);padding:6px}
+footer button{background:none;border:0;box-shadow:none;padding:7px 0;font-size:11px;color:var(--mute)}
+footer button .ic{display:block;margin:0 auto 3px;width:22px;height:22px}
+footer button.on{background:rgba(244,198,106,.18);color:var(--gold);box-shadow:0 0 16px rgba(244,198,106,.4)}
+main{padding:82px 14px 100px;max-width:520px;margin:auto}
+h2{font-size:13px;color:var(--mute);margin:20px 4px 10px;text-transform:uppercase;letter-spacing:.08em}
+button{font:inherit;color:#fff;cursor:pointer;background:rgba(255,255,255,.07);border:1px solid var(--line);
+ border-radius:15px;padding:13px;box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);
+ transition:transform .12s}
+button:active{transform:scale(.97)}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border:1px solid var(--line);
+ border-radius:22px;padding:16px;box-shadow:0 12px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+.hero{text-align:center;padding:26px 16px}
+.hero b{display:block;font-size:24px;margin:8px 0 4px}
+.muted{color:var(--mute);font-size:13px;line-height:1.5}
+.gold{width:100%;margin-top:14px;font-weight:700;color:#1b1204;border:0;
+ background:linear-gradient(135deg,#ffdf9a,#e7a93f);box-shadow:0 10px 24px rgba(231,169,63,.35)}
+.gold:disabled{opacity:.35;box-shadow:none}
+.barber{display:flex;gap:14px;align-items:center;margin-bottom:10px;width:100%;text-align:left}
+.ava{width:54px;height:54px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:700;
+ background:linear-gradient(135deg,#7b6cff,#2cc7a8);box-shadow:0 8px 18px rgba(80,90,255,.45)}
+.star{color:var(--gold);font-size:13px}
+.grid{display:grid;gap:9px}.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.svc{display:flex;justify-content:space-between;gap:10px;text-align:left}
+.svc small{color:var(--gold);white-space:nowrap;font-size:14px}
+.on{border-color:var(--gold);background:rgba(244,198,106,.2);box-shadow:0 0 16px rgba(244,198,106,.4)}
+button.busy{background:rgba(0,0,0,.55);color:#55627a;border-color:transparent;box-shadow:none;text-decoration:line-through;cursor:not-allowed;transform:none}
+.booking{margin-bottom:10px;line-height:1.7}
+.danger{width:100%;margin-top:10px;background:rgba(239,68,68,.2);border-color:rgba(248,113,113,.6);box-shadow:0 0 18px rgba(239,68,68,.35)}
+.result{overflow:hidden;padding:0;margin-bottom:14px;content-visibility:auto;contain-intrinsic-size:auto 420px}
+.result img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#141d33}
+.result div{padding:13px 16px}
+section{display:none}
+section.show{display:block;animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg style="display:none"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol><symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8L20 19M8.5 16L20 5"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.500 20.2l1-6.2L3 9.600l6.200-.9z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.500 1.500a11 11 0 005 5L15 12l5 2v4a2 2 0 01-2 2A15 15 0 013 5a2 2 0 012-2z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol></svg>
+<header class="bar"><button id="back" aria-label="Orqaga"><svg class="ic"><use href="#i-back"/></svg></button><h1><svg class="ic"><use href="#i-cut"/></svg><span id="shop">Barbershop</span></h1></header>
+<main>
+<section id="home">
+  <div class="card hero"><span style="font-size:30px;color:var(--gold)"><svg class="ic"><use href="#i-cut"/></svg></span><b id="hero"></b><p class="muted">Navbat kutmasdan, o'zingizga qulay vaqtni band qiling</p>
+    <button class="gold" data-go="book"><svg class="ic"><use href="#i-cut"/></svg> Bron qilish</button></div>
+  <div class="mine"></div>
+  <h2>Bizning ustalar</h2><div id="team"></div>
+</section>
+<section id="book">
+  <div class="mine"></div>
+  <h2>Xizmat</h2><div class="grid" id="services"></div>
+  <h2>Usta</h2><div class="grid two" id="barbers"></div>
+  <h2>Kun</h2><div class="grid three" id="days"></div>
+  <h2>Vaqt</h2><div class="grid three" id="times"></div>
+  <button class="gold" id="go" disabled><svg class="ic"><use href="#i-check"/></svg> Bron qilish</button>
+</section>
+<section id="results">
+  <div class="card"><b>Natijangizni ulashing</b><p class="muted">Soch turmagingiz rasmi va izohingizni yuboring. Usta tasdiqlagach shu yerda chiqadi.</p>
+    <button class="gold" id="send"><svg class="ic"><use href="#i-cam"/></svg> Rasm yuborish</button></div>
+  <h2>Mijozlar natijalari</h2><div id="feed"></div>
+  <button id="more" style="width:100%" hidden>Yana ko'rsatish</button>
+</section>
+<section id="contact">
+  <h2>Aloqa</h2>
+  <div class="card"><p><svg class="ic"><use href="#i-pin"/></svg> <span id="address"></span></p><br><p><svg class="ic"><use href="#i-phone"/></svg> <a id="phone" style="color:var(--gold)"></a></p><br><p><svg class="ic"><use href="#i-clock"/></svg> <span id="hours"></span></p></div>
+</section>
+</main>
+<footer class="bar">
+  <button data-go="home"><svg class="ic"><use href="#i-home"/></svg>Bosh sahifa</button><button data-go="book"><svg class="ic"><use href="#i-cut"/></svg>Bron</button>
+  <button data-go="results"><svg class="ic"><use href="#i-star"/></svg>Natijalar</button><button data-go="contact"><svg class="ic"><use href="#i-phone"/></svg>Aloqa</button>
+</footer>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }
+const $ = id => document.getElementById(id);
+
+function load() {
+  try {
+    const raw = new URLSearchParams(location.search).get('d').replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw), c => c.charCodeAt(0))));
+  } catch (e) { return null; }
+}
+const data = load();
+const pick = {s: null, b: null, d: null, t: null};
+const money = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + " so'm";
+const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+/* sahifalar va orqaga strelkasi */
+const stack = ['home'];
+function show(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('show', s.id === id));
+  document.querySelectorAll('footer button').forEach(b => b.classList.toggle('on', b.dataset.go === id));
+  $('back').classList.toggle('off', stack.length < 2);
+  if (tg && tg.BackButton) tg.BackButton[stack.length < 2 ? 'hide' : 'show']();
+  scrollTo(0, 0);
+  if (id === 'results') loadResults();
+}
+function go(id) { if (stack[stack.length - 1] !== id) { stack.push(id); show(id); } }
+function back() { if (stack.length > 1) { stack.pop(); show(stack[stack.length - 1]); } }
+$('back').onclick = back;
+if (tg && tg.BackButton) tg.BackButton.onClick(back);
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+
+/* natijalar */
+let results = null, shown = 0;
+function more() {
+  results.slice(shown, shown += 8).forEach(r => {
+    const card = el('article', 'card result'), img = el('img'), info = el('div');
+    img.loading = 'lazy'; img.decoding = 'async'; img.alt = 'Soch turmagi'; img.src = r.img;
+    info.append(el('b', '', r.name), el('p', 'muted', r.text), el('p', 'muted', r.date));
+    card.append(img, info);
+    $('feed').appendChild(card);
+  });
+  $('more').hidden = shown >= results.length;
+}
+async function loadResults() {
+  if (results) return;
+  try {
+    const res = await fetch('results.json?t=' + Math.floor(Date.now() / 60000));
+    results = res.ok ? await res.json() : [];
+  } catch (e) { results = []; }
+  if (results.length) more();
+  else $('feed').replaceChildren(el('p', 'muted', "Hali natijalar yo'q. Birinchi bo'ling!"));
+}
+$('more').onclick = more;
+$('send').onclick = () => tg && tg.sendData(JSON.stringify({a: 'result'}));
+
+/* bron */
+function choice(parent, parts, on, click, cls) {
+  const b = el('button', (cls || '') + (on ? ' on' : ''));
+  parts.forEach((p, i) => b.appendChild(el(i ? 'small' : 'span', '', p)));
+  b.onclick = click;
+  $(parent).appendChild(b);
+}
+function slots(dayIndex, duration) {
+  const day = data.days[dayIndex], busy = day.busy[pick.b] || [], out = [];
+  for (let m = data.open; m + duration <= data.close; m += data.step)
+    out.push([m, m > day.after && !busy.some(([a, z]) => m < z && a < m + duration)]);
+  return out;
+}
+function block(button) { button.classList.add('busy'); button.disabled = true; }
+function renderMine() {
+  document.querySelectorAll('.mine').forEach(box => {
+    box.replaceChildren();
+    if (!data.mine.length) return;
+    box.appendChild(el('h2', '', 'Mening bronlarim'));
+    data.mine.forEach(([id, service, barber, when, price]) => {
+      const card = el('div', 'card booking'), cancel = el('button', 'danger', 'Bronni bekor qilish');
+      card.append(el('b', '', service), el('p', 'muted', barber + ' · ' + when), el('p', 'star', money(price)), cancel);
+      let sure = false;
+      cancel.onclick = () => {
+        if (!sure) { sure = true; cancel.textContent = 'Rostdan bekor qilinsinmi? Yana bosing'; return; }
+        tg.sendData(JSON.stringify({a: 'cancel', id}));
+      };
+      box.appendChild(card);
+    });
+  });
+}
+function render() {
+  ['services', 'barbers', 'days', 'times'].forEach(id => $(id).replaceChildren());
+  data.services.forEach(([id, name, price, min]) => choice('services', [name + ' · ' + min + ' daq', money(price)],
+    pick.s === id, () => { pick.s = id; pick.t = null; render(); }, 'svc'));
+  data.barbers.forEach(([id, name]) => choice('barbers', [name], pick.b === id,
+    () => { pick.b = id; pick.t = null; render(); }));
+  const service = data.services.find(x => x[0] === pick.s);
+  const duration = service ? service[3] : data.step;
+  data.days.forEach((d, i) => {
+    choice('days', [d.label], pick.d === i, () => { pick.d = i; pick.t = null; render(); });
+    if (pick.b !== null && !slots(i, duration).some(x => x[1])) block($('days').lastChild);
+  });
+  const ready = pick.s !== null && pick.b !== null && pick.d !== null;
+  const times = ready ? slots(pick.d, duration) : [];
+  times.forEach(([m, free]) => {
+    choice('times', [hhmm(m)], pick.t === m, () => { pick.t = m; render(); });
+    if (!free) block($('times').lastChild);
+  });
+  if (!times.length) $('times').appendChild(el('p', 'muted', ready ? "Bo'sh vaqt yo'q" : 'Avval yuqoridagilarni tanlang'));
+  $('go').disabled = pick.t === null;
+}
+$('go').onclick = () => {
+  const stamp = data.days[pick.d].date + hhmm(pick.t).replace(':', '');
+  tg.sendData(JSON.stringify({s: pick.s, b: pick.b, t: stamp}));
+};
+
+if (data) {
+  $('shop').textContent = data.shop;
+  renderMine();
+  $('hero').textContent = data.shop;
+  data.barbers.forEach(([id, name, about, rating, count]) => {
+    const card = el('button', 'card barber'), info = el('div');
+    info.append(el('b', '', name), el('p', 'muted', about || 'Professional sartarosh'),
+      el('p', 'star', count ? '★ ' + rating + ' · ' + count + ' ta baho' : '★ Yangi'));
+    card.append(el('span', 'ava', name.replace(/^Usta\s+/i, '').charAt(0).toUpperCase()), info);
+    card.onclick = () => { pick.b = id; pick.t = null; render(); go('book'); };
+    $('team').appendChild(card);
+  });
+  $('address').textContent = data.address;
+  $('phone').textContent = data.phone;
+  $('phone').href = 'tel:' + data.phone.replace(/[^\d+]/g, '');
+  $('hours').textContent = hhmm(data.open) + ' – ' + hhmm(data.close);
+  render(); show('home');
+} else document.body.textContent = 'Sahifani botdagi tugma orqali oching.';
+</script>
+</body>
+</html>
